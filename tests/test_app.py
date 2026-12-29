@@ -43,16 +43,12 @@ class TestAssetConfig:
         assert asset.verify_server_cert is True
 
     def test_base_url_is_overridable(self):
-        asset = Asset(
-            base_url="https://portal-dev.zeronetworks.com/api/v1", api_token="t"
-        )
+        asset = Asset(base_url="https://portal-dev.zeronetworks.com/api/v1", api_token="t")
         assert asset.base_url == "https://portal-dev.zeronetworks.com/api/v1"
 
 
 class TestValidatedAssetId:
-    @pytest.mark.parametrize(
-        "asset_id", ["a:a:JF2xro6g", "a:d:abcd1234", "  a:a:JF2xro6g  "]
-    )
+    @pytest.mark.parametrize("asset_id", ["a:a:JF2xro6g", "a:d:abcd1234", "  a:a:JF2xro6g  "])
     def test_accepts_well_formed_ids(self, asset_id):
         assert _validated_asset_id(asset_id) == asset_id.strip()
 
@@ -101,9 +97,7 @@ class TestTestConnectivity:
         run = run_action(
             connectivity_action,
             None,
-            lambda _r: httpx.Response(
-                401, json={"error": "unauthorized", "message": "bad token"}
-            ),
+            lambda _r: httpx.Response(401, json={"error": "unauthorized", "message": "bad token"}),
         )
         assert not run.succeeded
         assert "has not expired" in run.message
@@ -134,9 +128,7 @@ class TestSearchAsset:
 
     def test_fails_when_no_asset_matches(self, run_action):
         # The API answers 200 with an empty body rather than 404 for a miss.
-        run = run_action(
-            search_asset, SearchAssetParams(fqdn="ghost.local"), ok_json({})
-        )
+        run = run_action(search_asset, SearchAssetParams(fqdn="ghost.local"), ok_json({}))
         assert not run.succeeded
         assert "No Zero Networks asset found with FQDN 'ghost.local'" in run.message
 
@@ -149,9 +141,7 @@ class TestSearchAsset:
 
 class TestQuarantine:
     def test_sends_quarantine_true(self, run_action):
-        run = run_action(
-            quarantine_asset, QuarantineParams(asset_id=ASSET_ID), ok_json({})
-        )
+        run = run_action(quarantine_asset, QuarantineParams(asset_id=ASSET_ID), ok_json({}))
         assert run.succeeded
         assert run.request.method == "PUT"
         assert run.request.url.path == f"/api/v1/assets/{ASSET_ID}/actions/quarantine"
@@ -172,9 +162,7 @@ class TestQuarantine:
         run = run_action(
             quarantine_asset,
             QuarantineParams(asset_id=ASSET_ID),
-            lambda _r: httpx.Response(
-                404, json={"error": "not_found", "message": "no such asset"}
-            ),
+            lambda _r: httpx.Response(404, json={"error": "not_found", "message": "no such asset"}),
         )
         assert not run.succeeded
         assert "does not exist in this Zero Networks tenant" in run.message
@@ -182,9 +170,7 @@ class TestQuarantine:
 
 class TestUnquarantine:
     def test_sends_quarantine_false_to_the_same_endpoint(self, run_action):
-        run = run_action(
-            unquarantine_asset, QuarantineParams(asset_id=ASSET_ID), ok_json({})
-        )
+        run = run_action(unquarantine_asset, QuarantineParams(asset_id=ASSET_ID), ok_json({}))
         assert run.succeeded
         assert run.request.method == "PUT"
         assert run.request.url.path == f"/api/v1/assets/{ASSET_ID}/actions/quarantine"
@@ -193,8 +179,6 @@ class TestUnquarantine:
         assert run.summary == {"asset_id": ASSET_ID, "quarantined": False}
 
     def test_rejects_bad_asset_id_without_calling_api(self, run_action):
-        run = run_action(
-            unquarantine_asset, QuarantineParams(asset_id="nope"), ok_json({})
-        )
+        run = run_action(unquarantine_asset, QuarantineParams(asset_id="nope"), ok_json({}))
         assert not run.succeeded
         assert run.requests == []

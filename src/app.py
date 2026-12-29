@@ -91,9 +91,7 @@ def _set_quarantine(asset: Asset, asset_id: str, quarantine: bool) -> None:
     Both directions use the same endpoint; only the request body differs.
     """
     verb = "Quarantine" if quarantine else "Unquarantine"
-    with build_client(
-        asset.base_url, asset.api_token, asset.verify_server_cert
-    ) as client:
+    with build_client(asset.base_url, asset.api_token, asset.verify_server_cert) as client:
         request_json(
             client,
             "PUT",
@@ -106,9 +104,7 @@ def _set_quarantine(asset: Asset, asset_id: str, quarantine: bool) -> None:
 @app.test_connectivity()
 def test_connectivity(asset: Asset) -> None:
     """Verify that the configured token can reach and authenticate to Zero Networks."""
-    with build_client(
-        asset.base_url, asset.api_token, asset.verify_server_cert
-    ) as client:
+    with build_client(asset.base_url, asset.api_token, asset.verify_server_cert) as client:
         # client.base_url has been through normalize_base_url, so it is safe to log.
         logger.progress(f"Connecting to {client.base_url}")
         request_json(client, "GET", CONNECTIVITY_ENDPOINT, context="Connectivity test")
@@ -159,9 +155,7 @@ def search_asset(
     if not fqdn:
         raise ActionFailure("The fqdn parameter must not be empty.")
 
-    with build_client(
-        asset.base_url, asset.api_token, asset.verify_server_cert
-    ) as client:
+    with build_client(asset.base_url, asset.api_token, asset.verify_server_cert) as client:
         body = request_json(
             client,
             "GET",

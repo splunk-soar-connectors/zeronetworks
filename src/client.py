@@ -173,9 +173,7 @@ def request_json(
             "Check the Zero Networks base URL and network connectivity."
         ) from err
     except httpx.HTTPError as err:
-        raise ActionFailure(
-            f"{context} could not reach the Zero Networks API: {err}"
-        ) from err
+        raise ActionFailure(f"{context} could not reach the Zero Networks API: {err}") from err
 
     logger.debug("%s %s -> %s", method.upper(), url, response.status_code)
 

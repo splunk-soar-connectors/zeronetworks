@@ -130,10 +130,7 @@ class TestBuildClient:
         with client:
             client.get("/assets/statistics")
 
-        assert (
-            str(captured[0].url)
-            == "https://portal.zeronetworks.com/api/v1/assets/statistics"
-        )
+        assert str(captured[0].url) == "https://portal.zeronetworks.com/api/v1/assets/statistics"
 
 
 class TestRaiseForStatus:
@@ -175,9 +172,7 @@ class TestRequestJson:
         )
 
     def test_returns_decoded_body(self):
-        client = self._client(
-            lambda _r: httpx.Response(200, json={"assetId": "a:a:JF2xro6g"})
-        )
+        client = self._client(lambda _r: httpx.Response(200, json={"assetId": "a:a:JF2xro6g"}))
         assert request_json(client, "GET", "/assets/searchId", "Search") == {
             "assetId": "a:a:JF2xro6g"
         }
@@ -185,17 +180,11 @@ class TestRequestJson:
     def test_normalizes_an_empty_body_to_an_empty_dict(self):
         # The quarantine endpoint returns an empty response on success.
         client = self._client(lambda _r: httpx.Response(200))
-        assert (
-            request_json(client, "PUT", "/assets/x/actions/quarantine", "Quarantine")
-            == {}
-        )
+        assert request_json(client, "PUT", "/assets/x/actions/quarantine", "Quarantine") == {}
 
     def test_treats_a_whitespace_only_body_as_empty(self):
         client = self._client(lambda _r: httpx.Response(200, text="  \n "))
-        assert (
-            request_json(client, "PUT", "/assets/x/actions/quarantine", "Quarantine")
-            == {}
-        )
+        assert request_json(client, "PUT", "/assets/x/actions/quarantine", "Quarantine") == {}
 
     @pytest.mark.parametrize(
         ("raw_body", "described_as"),
@@ -246,7 +235,5 @@ class TestRequestJson:
             raise httpx.ConnectError("no route to host", request=request)
 
         client = self._client(handler)
-        with pytest.raises(
-            ActionFailure, match="could not reach the Zero Networks API"
-        ):
+        with pytest.raises(ActionFailure, match="could not reach the Zero Networks API"):
             request_json(client, "GET", "/assets/statistics", "Connectivity test")

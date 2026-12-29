@@ -83,9 +83,7 @@ def run_action(mocker, asset: Asset) -> Callable[..., ActionRun]:
 
         # The test connectivity wrapper takes no params, unlike regular actions.
         succeeded = action() if params is None else action(params)
-        return ActionRun(
-            succeeded, requests, app.actions_manager.get_action_results()[-1]
-        )
+        return ActionRun(succeeded, requests, app.actions_manager.get_action_results()[-1])
 
     return run
 
